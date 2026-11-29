@@ -32,7 +32,27 @@ public class AccountController(
         var result = await userManager.CreateAsync(user, model.Password);
         if (result.Succeeded)
         {
-            await userManager.AddToRoleAsync(user, "Student");
+            var roleResult = await userManager.AddToRoleAsync(user, "Student");
+            if (!roleResult.Succeeded)
+            {
+                logger.LogError(
+                    "Student рөлін тағайындау сәтсіз аяқталды: {Email}. Қателер: {Errors}",
+                    user.Email,
+                    string.Join(", ", roleResult.Errors.Select(error => error.Description)));
+
+                var deleteResult = await userManager.DeleteAsync(user);
+                if (!deleteResult.Succeeded)
+                {
+                    foreach (var error in deleteResult.Errors)
+                    {
+                        ModelState.AddModelError(string.Empty, error.Description);
+                    }
+                }
+
+                ModelState.AddModelError(string.Empty, "Student рөлін тағайындау мүмкін болмады. Қайта көріңіз.");
+                return View(model);
+            }
+
             await signInManager.SignInAsync(user, isPersistent: false);
             logger.LogInformation("Жаңа Student тіркелді: {Email}", user.Email);
             return RedirectToAction("Index", "Users");
