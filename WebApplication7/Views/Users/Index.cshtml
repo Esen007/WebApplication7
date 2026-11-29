@@ -1,0 +1,38 @@
+@model IReadOnlyList<WebApplication7.Models.UserListViewModel>
+@{
+    ViewData["Title"] = "Студенттер";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Студенттер тізімі</h1>
+    <span class="badge bg-secondary">Барлығы: @Model.Count</span>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Әзірге Student рөліндегі пайдаланушылар жоқ.</div>
+}
+else
+{
+    <table class="table table-striped">
+        <thead><tr><th>Аты-жөні</th><th>Email</th>@if (User.IsInRole("Admin")) { <th>Әрекет</th> }</tr></thead>
+        <tbody>
+        @foreach (var student in Model)
+        {
+            <tr>
+                <td>@student.FullName</td>
+                <td>@student.Email</td>
+                @if (User.IsInRole("Admin"))
+                {
+                    <td>
+                        <form asp-action="Delete" method="post" onsubmit="return confirm('Осы Student пайдаланушысын жою керек пе?');">
+                            <input type="hidden" name="id" value="@student.Id" />
+                            <button type="submit" class="btn btn-sm btn-danger">Жою</button>
+                        </form>
+                    </td>
+                }
+            </tr>
+        }
+        </tbody>
+    </table>
+}
